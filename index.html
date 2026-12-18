@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Βαθμολογίες - POWERED BY GKARAS ROBOTICS ΗΛΕ 57</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; font-family: Arial, sans-serif; color: #fff; }
+body {
+  background: linear-gradient(135deg, #1a0025 0%, #3b0a57 50%, #1a0025 100%);
+  padding: 12px;
+  min-height: 100vh;
+}
+
+/* ==== Διακοσμητικές εικόνες (click για zoom) ==== */
+.bg-img {
+  position: fixed;
+  z-index: 1;
+  cursor: zoom-in;
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+}
+.bg-img:hover { transform: scale(1.04); }
+
+.bg-ema      { top: 12px;    left: 12px;  width: clamp(90px, 11vw, 190px);  opacity: 0.92; }
+.bg-code     { top: 12px;    right: 12px; width: clamp(130px, 19vw, 340px); opacity: 0.92; }
+.bg-ikonidio { bottom: 12px; right: 12px; width: clamp(70px, 9vw, 140px);   opacity: 0.9; }
+.bg-code3    { bottom: 12px; left: 12px;  width: clamp(180px, 24vw, 440px); opacity: 0.97; }
+
+/* ==== Header ==== */
+.brand-header {
+  position: relative; z-index: 2;
+  text-align: center; padding: 10px 0 14px;
+}
+.brand-header h1 {
+  font-size: clamp(20px, 3vw, 30px);
+  color: #ffd700; text-shadow: 2px 2px 8px #000; letter-spacing: 1px;
+}
+.brand-header p {
+  font-size: clamp(11px, 1.4vw, 14px);
+  color: #ffd700; margin-top: 4px; font-weight: bold; letter-spacing: 1px;
+}
+
+/* ==== Tabs ==== */
+.tabs {
+  position: relative; z-index: 2;
+  display: flex; justify-content: center; gap: 8px;
+  margin: 10px auto 18px; max-width: 640px;
+}
+.tab {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: clamp(13px, 1.6vw, 16px);
+  font-weight: bold; font-family: Arial, sans-serif;
+  border: 2px solid #8a2be2; border-radius: 8px;
+  background: rgba(36, 0, 47, 0.8); color: #fff;
+  cursor: pointer; transition: all 0.2s;
+}
+.tab:hover { background: rgba(138, 43, 226, 0.4); }
+.tab.active {
+  background: linear-gradient(90deg, #8a2be2, #6a1b9a);
+  border-color: #ffd700; color: #ffd700;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.4);
+}
+
+/* ==== Main ==== */
+main { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; padding-bottom: 20px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==== Calculator ==== */
+.panel {
+  background: rgba(36, 0, 47, 0.93);
+  border: 3px solid #8a2be2; border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 0 30px rgba(138, 43, 226, 0.5);
+  backdrop-filter: blur(6px);
+}
+.banner {
+  background: linear-gradient(90deg, #0066ff, #0044cc);
+  color: #000; font-weight: bold;
+  font-size: clamp(14px, 2vw, 18px); text-align: center;
+  padding: 9px; border-radius: 6px; border: 2px solid #fff;
+  letter-spacing: 1px; margin-bottom: 8px;
+}
+.label-red, .label-green {
+  font-weight: bold; font-size: clamp(13px, 1.8vw, 16px);
+  text-align: center; padding: 7px;
+  border-radius: 6px; border: 2px solid #000;
+  color: #000; margin-bottom: 8px;
+}
+.label-red   { background: linear-gradient(90deg, #ff4444, #cc0000); }
+.label-green { background: linear-gradient(90deg, #22c55e, #16a34a); }
+
+input[type="text"] {
+  width: 100%; padding: 10px;
+  font-size: clamp(16px, 2vw, 20px); font-family: Arial, sans-serif;
+  border: 3px solid #8a2be2; border-radius: 8px;
+  background: #0b0b0b; color: #fff;
+  text-align: center; font-weight: bold;
+  margin-bottom: 8px; transition: all 0.2s;
+}
+input[type="text"]:focus {
+  outline: none; border-color: #ffd700;
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.5);
+}
+
+.buttons { display: grid; gap: 7px; margin: 12px 0; }
+.btn {
+  padding: 10px 14px;
+  font-size: clamp(12px, 1.6vw, 15px); font-weight: bold;
+  font-family: Arial, sans-serif;
+  border: 2px solid #000; border-radius: 8px;
+  cursor: pointer; color: #000; transition: all 0.15s;
+}
+.btn:hover  { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+.btn:active { transform: translateY(0); }
+.btn-yellow { background: linear-gradient(90deg, #ffd700, #ffb700); }
+.btn-pink   { background: linear-gradient(90deg, #ff69b4, #ff1493); }
+.btn-grey   { background: linear-gradient(90deg, #9ca3af, #6b7280); }
+.btn-brown  { background: linear-gradient(90deg, #a0522d, #8b4513); color: #fff; }
+
+/* ==== Compact results panel ==== */
+.results {
+  min-height: 78px;               /* ΜΙΚΡΟΤΕΡΟ από πριν */
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #000; border-radius: 8px; border: 2px solid #000;
+  font-size: clamp(12px, 1.5vw, 14px);
+  font-weight: bold; line-height: 1.5;
+  white-space: pre-wrap;
+  transition: background 0.25s;
+}
+.results.error   { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+.results.success { background: linear-gradient(135deg, #16a34a, #15803d); color: #000; }
+.results .results-title {
+  text-align: center;
+  font-size: clamp(13px, 1.7vw, 16px);
+  color: #ffd700; text-shadow: 1px 1px 3px #000;
+  margin-bottom: 5px;
+}
+
+.course-list {
+  margin-top: 10px; padding: 9px;
+  background: rgba(138, 43, 226, 0.22);
+  border-radius: 8px; border: 2px dashed #8a2be2;
+  max-height: 170px; overflow-y: auto;
+}
+.course-list h3 { color: #ffd700; margin-bottom: 6px; font-size: 13px; }
+.course-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 8px; background: rgba(255,255,255,0.08);
+  border-radius: 4px; margin-bottom: 3px; font-size: 12px;
+}
+.badge {
+  background: #ffd700; color: #000;
+  padding: 2px 7px; border-radius: 10px;
+  font-weight: bold; margin-left: 3px; font-size: 11px;
+}
+
+/* ==== Code window ==== */
+.code-window {
+  background: #0b0b0b;
+  border: 3px solid #8a2be2; border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 30px rgba(138, 43, 226, 0.5);
+}
+.code-titlebar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, #3b0a57, #6a1b9a, #3b0a57);
+  border-bottom: 2px solid #8a2be2;
+}
+.dots { display: flex; gap: 5px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot.red    { background: #ff5f56; }
+.dot.yellow { background: #ffbd2e; }
+.dot.green  { background: #27c93f; }
+.filename {
+  flex: 1; text-align: center;
+  color: #ffd700; font-size: 13px; font-weight: bold;
+  font-family: Consolas, monospace;
+}
+.copy-btn {
+  padding: 6px 12px; font-size: 12px; font-weight: bold;
+  font-family: Arial, sans-serif;
+  background: #ffd700; color: #24002f;
+  border: none; border-radius: 6px; cursor: pointer;
+  transition: all 0.15s;
+}
+.copy-btn:hover { background: #fff; }
+
+.code-pre {
+  margin: 0; padding: 14px;
+  max-height: 68vh; overflow: auto;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px; line-height: 1.5;
+  color: #e8e8e8; white-space: pre;
+  background: #0b0b0b; tab-size: 4;
+}
+.code-pre::-webkit-scrollbar { width: 10px; height: 10px; }
+.code-pre::-webkit-scrollbar-track { background: #1a1a1a; }
+.code-pre::-webkit-scrollbar-thumb { background: #8a2be2; border-radius: 5px; }
+
+/* Syntax highlight */
+.kw  { color: #ff79c6; font-weight: bold; }
+.str { color: #f1fa8c; }
+.cmt { color: #6272a4; font-style: italic; }
+.num { color: #bd93f9; }
+
+/* ==== Zoom modal ==== */
+.zoom-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.94);
+  z-index: 1000;
+  justify-content: center; align-items: center;
+  padding: 20px; backdrop-filter: blur(10px);
+  cursor: zoom-out;
+}
+.zoom-modal.show { display: flex; }
+.zoom-modal img {
+  max-width: 96vw; max-height: 88vh; object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 0 40px rgba(138, 43, 226, 0.8);
+  cursor: default;
+}
+.close-zoom {
+  position: absolute; top: 14px; right: 18px;
+  width: 44px; height: 44px; font-size: 28px; font-weight: bold;
+  background: #ffd700; color: #24002f;
+  border: none; border-radius: 50%; cursor: pointer; line-height: 1;
+}
+.close-zoom:hover { background: #fff; }
+
+/* ==== Goodbye overlay ==== */
+.goodbye-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.9); z-index: 1100;
+  justify-content: center; align-items: center;
+  flex-direction: column; gap: 14px;
+  text-align: center; padding: 20px;
+  backdrop-filter: blur(8px);
+}
+.goodbye-overlay.show { display: flex; }
+.goodbye-overlay h2 {
+  color: #ffd700; font-size: clamp(24px, 4vw, 38px);
+  text-shadow: 2px 2px 10px #000;
+}
+.goodbye-overlay p { color: #fff; font-size: clamp(13px, 2vw, 17px); }
+.goodbye-overlay button {
+  padding: 12px 26px; font-size: clamp(14px, 2vw, 17px);
+  font-weight: bold; background: #ffd700; color: #24002f;
+  border: none; border-radius: 8px; cursor: pointer;
+  margin-top: 10px; font-family: Arial, sans-serif;
+}
+.goodbye-overlay button:hover { background: #fff; }
+
+/* ==== Mobile: code3 γίνεται ορατό block κάτω από το content ==== */
+@media (max-width: 900px) {
+  .bg-code3 {
+    position: static;
+    display: block;
+    width: min(92vw, 560px);
+    margin: 22px auto 10px;
+    opacity: 1;
+  }
+  .bg-ema  { width: 70px;  opacity: 0.55; }
+  .bg-code { width: 110px; opacity: 0.55; }
+  .bg-ikonidio { width: 60px; opacity: 0.7; }
+  main { padding-bottom: 10px; }
+}
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .bg-ema  { width: 55px;  opacity: 0.45; }
+  .bg-code { width: 90px;  opacity: 0.45; }
+  .bg-ikonidio { width: 50px; opacity: 0.6; }
+  .results { min-height: 68px; padding: 8px; }
+  .tab { padding: 10px 8px; font-size: 12px; }
+  .code-pre { font-size: 11px; max-height: 60vh; }
+}
+</style>
+</head>
+<body>
+
+<!-- Διακοσμητικές εικόνες -->
+<img class="bg-img bg-ema"      src="ema.ico"      alt="ΕΛΛΗΝΙΚΟ ΑΝΟΙΧΤΟ ΠΑΝΕΠΙΣΤΗΜΙΟ" onclick="zoomImage(this.src)" onerror="this.style.display='none'">
+<img class="bg-img bg-code"     src="code.ico"     alt="Tank" onclick="zoomImage(this.src)" onerror="this.style.display='none'">
+<img class="bg-img bg-ikonidio" src="ikonidio.ico" alt="Βαθμολογίες" onclick="zoomImage(this.src)" onerror="this.style.display='none'">
+
+<header class="brand-header">
+  <h1>Βαθμολογίες</h1>
+  <p>POWERED BY GKARAS ROBOTICS ΗΛΕ 57</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="calc">📊 Υπολογιστής</button>
+  <button class="tab" data-tab="code">🐍 Κώδικας Python</button>
+</nav>
+
+<main>
+  <!-- ΥΠΟΛΟΓΙΣΤΗΣ -->
+  <section id="calc" class="tab-panel active">
+    <div class="panel">
+      <div class="banner">GKARAS ROBOTICS ΗΛΕ 57</div>
+      <div class="label-red">Βαθμολογία</div>
+      <div class="label-green">Δώστε βαθμό (5-10) ή 0 για έξοδο:</div>
+      <input type="text" id="grade" placeholder="π.χ. 7" maxlength="2" inputmode="numeric" autocomplete="off">
+      <div class="label-green">Δώστε διδακτικές μονάδες:</div>
+      <input type="text" id="units" placeholder="π.χ. 5" maxlength="3" inputmode="numeric" autocomplete="off">
+
+      <div class="buttons">
+        <button class="btn btn-yellow" onclick="addCourse()">ΠΡΟΣΘΗΚΗ ΕΠΟΜΕΝΟΥ ΜΑΘΗΜΑΤΟΣ</button>
+        <button class="btn btn-pink" onclick="clearFields()">Καθαρισμός πεδίων</button>
+        <button class="btn btn-grey" onclick="finalCalc()">Τελικός υπολογισμός</button>
+        <button class="btn btn-brown" onclick="exitApp()">Έξοδος</button>
+      </div>
+
+      <div id="results" class="results">        </div>
+
+      <div class="course-list" id="courseList" style="display:none;">
+        <h3>📚 Καταχωρισμένα μαθήματα</h3>
+        <div id="courseItems"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ΚΩΔΙΚΑΣ PYTHON -->
+  <section id="code" class="tab-panel">
+    <div class="code-window">
+      <div class="code-titlebar">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="filename">teliko_baumologies2.py</div>
+        <button class="copy-btn" id="copyBtn">📋 Αντιγραφή</button>
+      </div>
+      <pre class="code-pre"><code id="codeDisplay"></code></pre>
+    </div>
+  </section>
+</main>
+
+<!-- Η κάτω-αριστερή εικόνα (code3) — τοποθετείται ΕΔΩ ώστε σε mobile να εμφανίζεται
+     ως ορατό block κάτω από το περιεχόμενο και να είναι ευανάγνωστη -->
+<img class="bg-img bg-code3" src="code3.ico" alt="Περιγραφή αλγορίθμου" onclick="zoomImage(this.src)" onerror="this.style.display='none'">
+
+<!-- Zoom modal -->
+<div class="zoom-modal" id="zoomModal" onclick="if(event.target===this)closeZoom()">
+  <button class="close-zoom" onclick="closeZoom()">×</button>
+  <img id="zoomImg" src="" alt="">
+</div>
+
+<!-- Goodbye -->
+<div class="goodbye-overlay" id="goodbye">
+  <h2>👋 Αντίο!</h2>
+  <p>Ευχαριστούμε που χρησιμοποιήσατε την εφαρμογή.</p>
+  <p>POWERED BY GKARAS ROBOTICS ΗΛΕ 57</p>
+  <button onclick="restart()">🔄 Επανεκκίνηση</button>
+</div>
+
+<!-- Ο ΣΩΣΤΟΣ κώδικας Python -->
+<script type="text/plain" id="pythonCode">
+from pathlib import Path
+import tkinter as tk
+
+parathyro = tk.Tk()
+parathyro.title("Βαθμολογίες'''POWERED BY GKARAS ROBOTICS ΗΛΕ 57''' ")
+
+arxeio_eikonidiou = Path(__file__).with_name("ikonidio.ico")
+parathyro.iconbitmap(str(arxeio_eikonidiou))
+
+
+parathyro.state("zoomed")
+parathyro.configure(background="purple", padx=20, pady=20, borderwidth=5, relief="solid")
+
+#------------------------------------------------------------------------------------------------------
+from PIL import Image, ImageTk
+
+arxeio_logo1 = Path(__file__).with_name("ikonidio.ico")
+logo1 = Image.open(arxeio_logo1)
+logo1.thumbnail((160, 160))
+
+eikona_logo1 = ImageTk.PhotoImage(logo1)
+etiketa_logo1 = tk.Label(parathyro, image=eikona_logo1, background="purple")
+etiketa_logo1.place(relx=1.0, x=-10, y=600, anchor="ne")
+
+#--------------------------------------------------------------------------------------------------------
+
+
+arxeio_logo = Path(__file__).with_name("ema.ico")
+logo = Image.open(arxeio_logo)
+logo.thumbnail((360, 360))
+
+eikona_logo = ImageTk.PhotoImage(logo)
+etiketa_logo = tk.Label(parathyro, image=eikona_logo, background="purple")
+etiketa_logo.place(relx=1.0, x=-1100, y=0, anchor="ne")
+
+#--------------------------------------------------------------------------------------------------------
+
+
+
+arxeio_logo2 = Path(__file__).with_name("code.ico")
+logo2 = Image.open(arxeio_logo2)
+logo2.thumbnail((660, 360))
+
+eikona_logo2 = ImageTk.PhotoImage(logo2)
+etiketa_logo2 = tk.Label(parathyro, image=eikona_logo2, background="purple")
+etiketa_logo2.place(relx=1.0, x=-10, y=0, anchor="ne")
+
+#--------------------------------------------------------------------------------------------------------
+
+
+
+arxeio_logo3 = Path(__file__).with_name("code3.ico")
+logo3 = Image.open(arxeio_logo3)
+logo3.thumbnail((580, 580))
+
+eikona_logo3 = ImageTk.PhotoImage(logo3)
+etiketa_logo3 = tk.Label(parathyro, image=eikona_logo3, background="purple")
+etiketa_logo3.place(relx=1.0, x=-900, y=400, anchor="ne")
+
+
+#===============
+tk.Label(
+    parathyro,
+    text="GKARAS ROBOTICS  ΗΛΕ 57",
+    justify="left",
+    background="BLUE",
+    foreground="black",
+    borderwidth=2,
+    font=("Arial", 20),
+    padx=20,
+    pady=10
+).pack()
+
+tk.Label(
+    parathyro,
+    text="Βαθμολογία",
+    justify="left",
+    background="RED",
+    foreground="black",
+    borderwidth=2,
+    font=("Arial", 20),
+    padx=20,
+    pady=10
+).pack()
+
+tk.Label(
+    parathyro,
+    text="Δώστε βαθμό (5-10) ή 0 για έξοδο:",
+    justify="left",
+    background="green",
+    foreground="black",
+    borderwidth=2,
+    font=("Arial", 20),
+    padx=20,
+    pady=10
+).pack()
+
+pedio_eisagoghs_baumon = tk.Entry(
+    parathyro,
+    font=("Arial", 20),
+    borderwidth=6,
+    relief="solid"
+)
+pedio_eisagoghs_baumon.pack()
+
+tk.Label(
+    parathyro,
+    text="Δώστε διδακτικές μονάδες:",
+    justify="left",
+    background="green",
+    foreground="black",
+    borderwidth=2,
+    font=("Arial", 20),
+    padx=20,
+    pady=10
+).pack()
+
+esets = tk.Entry(
+    parathyro,
+    font=("Arial", 20),
+    borderwidth=6,
+    relief="solid"
+)
+esets.pack()
+
+# Μεταβλητές για τους υπολογισμούς
+cnt = 0
+ATHROISMA_VATHMON = 0
+synolo_monadon = 0
+synolo_vathmou_monadon = 0
+
+
+def xaraktirismos(mesos_oros):
+    if mesos_oros < 6.5:
+        return "Καλώς"
+    elif mesos_oros < 8.5:
+        return "Λίαν Καλώς"
+    else:
+        return "Άριστα"
+
+
+def telikos_ypologismos():
+    if cnt == 0:
+        apotelesmata.config(
+            text="Δεν εισήχθη κανένας έγκυρος βαθμός."
+        )
+        return
+
+    mesos_oros = ATHROISMA_VATHMON / cnt
+    stathmismenos_mesos_oros = (
+        synolo_vathmou_monadon / synolo_monadon
+    )
+
+    xaraktirismos_mesou = xaraktirismos(mesos_oros)
+    xaraktirismos_stathmismenou = xaraktirismos(
+        stathmismenos_mesos_oros
+    )
+
+    apotelesmata.config(
+        text=(
+            "----- ΑΠΟΤΕΛΕΣΜΑΤΑ -----\n"
+            f"Πλήθος μαθημάτων: {cnt}\n"
+            f"Απλός μέσος όρος: {mesos_oros:.2f}\n"
+            f"Χαρακτηρισμός: {xaraktirismos_mesou}\n"
+            f"Σταθμισμένος μέσος όρος: "
+            f"{stathmismenos_mesos_oros:.2f}\n"
+            f"Χαρακτηρισμός: {xaraktirismos_stathmismenou}"
+        )
+    )
+
+
+def emfanise_minima():
+    global cnt, ATHROISMA_VATHMON
+    global synolo_monadon, synolo_vathmou_monadon
+
+    try:
+        vathmos = int(pedio_eisagoghs_baumon.get())
+
+        if vathmos == 0:
+            telikos_ypologismos()
+            return
+
+        if vathmos < 5 or vathmos > 10:
+            apotelesmata.config(
+                text="Μη έγκυρος βαθμός! Δώσε βαθμό από 5 έως 10."
+            )
+            return
+
+        monades = int(esets.get())
+
+        if monades <= 0:
+            apotelesmata.config(
+                text="Οι μονάδες πρέπει να είναι θετικές!"
+            )
+            return
+
+        # Καταχώριση του βαθμού και των διδακτικών μονάδων
+        cnt += 1
+        ATHROISMA_VATHMON += vathmos
+        synolo_monadon += monades
+        synolo_vathmou_monadon += vathmos * monades
+
+        pedio_eisagoghs_baumon.delete(0, tk.END)
+        esets.delete(0, tk.END)
+
+        apotelesmata.config(
+            text="Το μάθημα καταχωρίστηκε. Βάλε το επόμενο."
+        )
+
+    except ValueError:
+        apotelesmata.config(
+            text="Γράψε ακέραιους αριθμούς στα δύο πεδία."
+        )
+
+
+def katharismos_pedion():
+    # Καθαρίζει τα πεδία εισαγωγής, όχι τα μαθήματα που καταχωρίστηκαν.
+    pedio_eisagoghs_baumon.delete(0, tk.END)
+    esets.delete(0, tk.END)
+    apotelesmata.config(text="")
+
+tk.Button(
+    parathyro,
+    font=("Arial", 20),
+    background="yellow",
+    text="ΠΡΟΣΘΗΚΗ ΕΠΟΜΕΝΟΥ ΜΑΘΗΜΑΤΟΣ",
+    command=emfanise_minima
+).pack()
+
+tk.Button(
+    parathyro,
+   background="pink",
+    font=("Arial", 20),
+    text="Καθαρισμός πεδίων",
+    command=katharismos_pedion
+).pack()
+
+tk.Button(
+    parathyro,
+    background="grey",
+    font=("Arial", 20),
+    text="Τελικός υπολογισμός",
+    command=telikos_ypologismos
+).pack()
+
+
+
+tk.Button(
+    parathyro,
+    background="brown",
+    font=("Arial", 20),
+    text="Έξοδος",
+    command=parathyro.destroy
+).pack()
+
+apotelesmata = tk.Label(
+    parathyro,
+    text="        ",
+    justify="left",
+    background="green",
+    foreground="black",
+    borderwidth=2,
+    font=("Arial", 20),
+    padx=20,
+    pady=10
+)
+apotelesmata.pack()
+
+parathyro.mainloop()
+</script>
+
+<script>
+/* ======== STATE ======== */
+let cnt = 0, sumGrades = 0, sumUnits = 0, sumGradeUnits = 0;
+let courses = [];
+
+/* ======== LOGIC (ίδιο με Python) ======== */
+function characterize(avg) {
+  if (avg < 6.5) return "Καλώς";
+  if (avg < 8.5) return "Λίαν Καλώς";
+  return "Άριστα";
+}
+
+function showResult(text, type) {
+  const el = document.getElementById('results');
+  el.className = 'results ' + (type || 'info');
+  el.textContent = text || '        ';
+}
+function showResultHtml(html, type) {
+  const el = document.getElementById('results');
+  el.className = 'results ' + (type || 'success');
+  el.innerHTML = html;
+}
+
+function addCourse() {
+  const gradeStr = document.getElementById('grade').value.trim();
+  const unitsStr = document.getElementById('units').value.trim();
+
+  if (!/^\d+$/.test(gradeStr)) {
+    showResult("Γράψε ακέραιους αριθμούς στα δύο πεδία.", "error");
+    return;
+  }
+  const grade = parseInt(gradeStr, 10);
+
+  if (grade === 0) { finalCalc(); return; }
+
+  if (grade < 5 || grade > 10) {
+    showResult("Μη έγκυρος βαθμός! Δώσε βαθμό από 5 έως 10.", "error");
+    return;
+  }
+
+  if (!/^\d+$/.test(unitsStr)) {
+    showResult("Γράψε ακέραιους αριθμούς στα δύο πεδία.", "error");
+    return;
+  }
+  const units = parseInt(unitsStr, 10);
+
+  if (units <= 0) {
+    showResult("Οι μονάδες πρέπει να είναι θετικές!", "error");
+    return;
+  }
+
+  cnt++;
+  sumGrades     += grade;
+  sumUnits      += units;
+  sumGradeUnits += grade * units;
+  courses.push({ grade, units });
+
+  clearInputs();
+  updateCourseList();
+  showResult("Το μάθημα καταχωρίστηκε. Βάλε το επόμενο.", "success");
+  document.getElementById('grade').focus();
+}
+
+function finalCalc() {
+  if (cnt === 0) {
+    showResult("Δεν εισήχθη κανένας έγκυρος βαθμός.", "error");
+    return;
+  }
+  const avg = sumGrades / cnt;
+  const weighted = sumGradeUnits / sumUnits;
+  showResultHtml(`
+    <div class="results-title">----- ΑΠΟΤΕΛΕΣΜΑΤΑ -----</div>
+    <div>Πλήθος μαθημάτων: <strong>${cnt}</strong></div>
+    <div>Απλός μέσος όρος: <strong>${avg.toFixed(2)}</strong></div>
+    <div>Χαρακτηρισμός: <strong>${characterize(avg)}</strong></div>
+    <div>Σταθμισμένος μέσος όρος: <strong>${weighted.toFixed(2)}</strong></div>
+    <div>Χαρακτηρισμός: <strong>${characterize(weighted)}</strong></div>
+  `, "success");
+}
+
+function clearInputs() {
+  document.getElementById('grade').value = '';
+  document.getElementById('units').value = '';
+}
+function clearFields() {
+  clearInputs();
+  showResult('', 'info');
+  document.getElementById('grade').focus();
+}
+
+function updateCourseList() {
+  const listEl  = document.getElementById('courseList');
+  const itemsEl = document.getElementById('courseItems');
+  if (courses.length === 0) { listEl.style.display = 'none'; return; }
+  listEl.style.display = 'block';
+  itemsEl.innerHTML = courses.map((c, i) => `
+    <div class="course-item">
+      <span>Μάθημα ${i + 1}</span>
+      <span>
+        <span class="badge">Βαθμός: ${c.grade}</span>
+        <span class="badge">Μονάδες: ${c.units}</span>
+      </span>
+    </div>
+  `).join('');
+}
+
+function exitApp() { document.getElementById('goodbye').classList.add('show'); }
+function restart() {
+  cnt = 0; sumGrades = 0; sumUnits = 0; sumGradeUnits = 0;
+  courses = [];
+  clearInputs();
+  updateCourseList();
+  showResult('', 'info');
+  document.getElementById('goodbye').classList.remove('show');
+  document.getElementById('grade').focus();
+}
+
+/* ======== TABS ======== */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ======== ENTER KEY ======== */
+document.getElementById('grade').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (document.getElementById('units').value.trim()) addCourse();
+    else document.getElementById('units').focus();
+  }
+});
+document.getElementById('units').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addCourse(); }
+});
+
+/* ======== ZOOM ======== */
+function zoomImage(src) {
+  const m = document.getElementById('zoomModal');
+  document.getElementById('zoomImg').src = src;
+  m.classList.add('show');
+}
+function closeZoom() {
+  document.getElementById('zoomModal').classList.remove('show');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeZoom();
+});
+
+/* ======== SYNTAX HIGHLIGHT ======== */
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function highlightPython(code) {
+  const tokenRe = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#[^\n]*)|\b(def|return|if|elif|else|for|while|in|not|and|or|True|False|None|try|except|global|import|from|class|with|as|pass|break|continue|lambda|yield|is)\b|(\b\d+(?:\.\d+)?\b)/g;
+  let result = '';
+  let lastIndex = 0;
+  let m;
+  while ((m = tokenRe.exec(code)) !== null) {
+    result += escapeHtml(code.slice(lastIndex, m.index));
+    if (m[1])      result += '<span class="str">' + escapeHtml(m[1]) + '</span>';
+    else if (m[2]) result += '<span class="cmt">' + escapeHtml(m[2]) + '</span>';
+    else if (m[3]) result += '<span class="kw">'  + m[3] + '</span>';
+    else if (m[4]) result += '<span class="num">' + m[4] + '</span>';
+    lastIndex = m.index + m[0].length;
+  }
+  result += escapeHtml(code.slice(lastIndex));
+  return result;
+}
+
+/* ======== INIT ======== */
+window.addEventListener('load', () => {
+  const code = document.getElementById('pythonCode').textContent.trim();
+  document.getElementById('codeDisplay').innerHTML = highlightPython(code);
+
+  document.getElementById('copyBtn').addEventListener('click', async function () {
+    try {
+      await navigator.clipboard.writeText(code);
+      this.textContent = '✓ Αντιγράφηκε';
+      setTimeout(() => this.textContent = '📋 Αντιγραφή', 1500);
+    } catch (err) {
+      alert('Δεν ήταν δυνατή η αντιγραφή.');
+    }
+  });
+
+  document.getElementById('grade').focus();
+});
+</script>
+
+</body>
+</html>
